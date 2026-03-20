@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>使い方 | Core Keeper Equipment Simulator</title>
+<meta name="description" content="Core Keeper 装備シミュレーターの使い方ガイド。装備DBの検索・フィルター、シミュレーターでのビルド作成、セットボーナス確認の方法を解説します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&family=Noto+Sans+JP:wght@300;400;500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0c0f;--bg2:#0f1318;--bg3:#151c24;--bg4:#1a2230;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.13);
+  --text:#c8d4e0;--text2:#7a90a8;--text3:#4a5f78;
+  --teal:#3de8c4;--teal2:#7ffad9;--teal-dim:rgba(61,232,196,.12);
+  --gold:#f0c060;--gold2:#ffd980;
+  --radius:10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:14px;min-height:100vh;line-height:1.8}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse 80% 40% at 20% 10%,rgba(61,232,196,.04) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 50% at 80% 80%,rgba(176,126,255,.04) 0%,transparent 60%),
+  repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(255,255,255,.012) 40px,rgba(255,255,255,.012) 41px),
+  repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,.012) 40px,rgba(255,255,255,.012) 41px);
+  pointer-events:none;z-index:0}
+
+header{position:sticky;top:0;z-index:100;background:rgba(10,12,15,.95);
+  backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);
+  padding:12px 24px;display:flex;align-items:center;gap:16px}
+.header-logo{font-family:'Zen Antique Soft',serif;font-size:1rem;color:var(--teal);letter-spacing:.06em}
+.header-logo span{color:var(--gold)}
+.back-link{margin-left:auto;font-size:.72rem;color:var(--text2);text-decoration:none;
+  border:1px solid var(--border2);border-radius:6px;padding:5px 12px;transition:.2s;
+  font-family:'JetBrains Mono',monospace}
+.back-link:hover{border-color:var(--teal);color:var(--teal)}
+
+.wrapper{position:relative;z-index:1;max-width:800px;margin:0 auto;padding:40px 24px 80px}
+
+.page-title{font-family:'Zen Antique Soft',serif;font-size:1.6rem;color:var(--gold2);margin-bottom:6px}
+.page-subtitle{font-size:.75rem;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:32px}
+.page-subtitle span{color:var(--teal)}
+
+.lang-toggle{display:flex;gap:8px;margin-bottom:28px}
+.lang-btn{padding:6px 16px;border-radius:6px;border:1px solid var(--border2);
+  background:var(--bg3);color:var(--text2);cursor:pointer;font-size:.72rem;
+  font-family:'Noto Sans JP',sans-serif;transition:.2s}
+.lang-btn.active{background:var(--teal-dim);border-color:rgba(61,232,196,.4);color:var(--teal)}
+.lang-btn:hover:not(.active){color:var(--text)}
+
+.content-ja,.content-en{display:none}
+.content-ja.show,.content-en.show{display:block}
+
+.section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px 28px;margin-bottom:16px}
+.section h2{font-size:.72rem;font-family:'JetBrains Mono',monospace;color:var(--teal);
+  letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px;
+  border-bottom:1px solid var(--border);padding-bottom:10px}
+.section p{color:var(--text2);font-size:.85rem;margin-bottom:10px;line-height:1.85}
+.section p:last-child{margin-bottom:0}
+
+.step-list{list-style:none;padding:0}
+.step-list li{display:flex;gap:14px;align-items:flex-start;
+  padding:10px 0;border-bottom:1px solid var(--border);font-size:.85rem;color:var(--text2)}
+.step-list li:last-child{border-bottom:none}
+.step-num{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--teal);
+  background:var(--teal-dim);border:1px solid rgba(61,232,196,.3);
+  border-radius:4px;padding:2px 8px;flex-shrink:0;margin-top:2px}
+
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:4px}
+.feature-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px}
+.feature-card-title{font-size:.75rem;color:var(--gold2);font-weight:500;margin-bottom:6px}
+.feature-card-desc{font-size:.78rem;color:var(--text2);line-height:1.7}
+
+.tip{background:var(--teal-dim);border:1px solid rgba(61,232,196,.2);
+  border-radius:8px;padding:12px 16px;margin-top:12px;
+  font-size:.8rem;color:var(--teal2)}
+.tip::before{content:'💡 ';font-style:normal}
+
+.cta{display:inline-block;margin-top:20px;padding:12px 28px;
+  background:var(--teal-dim);border:1px solid rgba(61,232,196,.35);
+  border-radius:8px;color:var(--teal);text-decoration:none;
+  font-size:.85rem;font-family:'Noto Sans JP',sans-serif;transition:.2s}
+.cta:hover{background:rgba(61,232,196,.2)}
+
+footer{position:relative;z-index:1;text-align:center;padding:24px;
+  color:var(--text3);font-size:.7rem;font-family:'JetBrains Mono',monospace;
+  border-top:1px solid var(--border)}
+footer a{color:var(--teal);text-decoration:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo">Core Keeper <span>装備DB</span></div>
+  <a class="back-link" href="https://hagepow.github.io/Core-keeper-sim/">← Back to Simulator</a>
+</header>
+
+<div class="wrapper">
+  <div class="page-title">使い方ガイド</div>
+  <div class="page-subtitle">How to use the <span>Core Keeper Equipment Simulator</span></div>
+
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('ja',this)">日本語</button>
+    <button class="lang-btn" onclick="setLang('en',this)">English</button>
+  </div>
+
+  <!-- 日本語 -->
+  <div class="content-ja show">
+
+    <div class="section">
+      <h2>// このツールについて</h2>
+      <p>Core Keeper 装備シミュレーターは、ゲーム内の全装備アイテムを検索・比較し、装備ビルドのシミュレーションができる非公式ファンツールです。344種類のアイテム、62以上のセットボーナスに対応しています。</p>
+      <p>日本語・英語の両方に対応しており、Base Level / Max Level のステータスを切り替えて確認できます。</p>
+    </div>
+
+    <div class="section">
+      <h2>// 主な機能</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-card-title">装備DB</div>
+          <div class="feature-card-desc">全アイテムを検索・フィルター・ソートして閲覧できます。</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-title">シミュレーター</div>
+          <div class="feature-card-desc">装備を組み合わせて合計ステータスを確認できます。</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-title">セットボーナス</div>
+          <div class="feature-card-desc">全セットのボーナス効果を一覧で確認できます。</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-title">ダメージ計算</div>
+          <div class="feature-card-desc">攻撃・採掘・被ダメージをリアルタイムで計算します。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>// 装備DBの使い方</h2>
+      <ul class="step-list">
+        <li><span class="step-num">01</span>上部の「装備DB」タブを選択します。</li>
+        <li><span class="step-num">02</span>検索ボックスにアイテム名・ステータス・セット名などを入力して絞り込めます。</li>
+        <li><span class="step-num">03</span>スロットボタン（兜・胸当てなど）でカテゴリをフィルターできます。</li>
+        <li><span class="step-num">04</span>ソート機能で特定のステータスが高いアイテムを並び替えられます。</li>
+        <li><span class="step-num">05</span>アイテムカードの「＋」ボタンを押すとシミュレーターに追加できます。</li>
+      </ul>
+      <div class="tip">アイテムにマウスを乗せるとツールチップで詳細ステータスを確認できます。</div>
+    </div>
+
+    <div class="section">
+      <h2>// シミュレーターの使い方</h2>
+      <ul class="step-list">
+        <li><span class="step-num">01</span>「シミュレーター」タブを選択します。</li>
+        <li><span class="step-num">02</span>各スロット（兜・胸当て・ズボンなど）のドロップダウンから装備を選択します。</li>
+        <li><span class="step-num">03</span>右側に合計ステータスとアクティブなセットボーナスが表示されます。</li>
+        <li><span class="step-num">04</span>攻撃ダメージ計算・採掘ダメージ計算・被ダメージシミュレーターも利用できます。</li>
+        <li><span class="step-num">05</span>プリセット機能でビルドを保存・呼び出しできます。</li>
+      </ul>
+      <div class="tip">装備DBの「＋」ボタンを押すと自動でシミュレーターにセットされます。</div>
+    </div>
+
+    <div class="section">
+      <h2>// Base Level / Max Level の切り替え</h2>
+      <p>画面上部の「Base Level」「Max Level」ボタンで、アイテムのステータス表示を切り替えられます。</p>
+      <p>Max Levelはアイテムを最大強化した際のステータス、Base Levelは入手直後のステータスを表示します。</p>
+    </div>
+
+    <div class="section">
+      <h2>// セットボーナスページの使い方</h2>
+      <ul class="step-list">
+        <li><span class="step-num">01</span>「セットボーナス」タブを選択します。</li>
+        <li><span class="step-num">02</span>全セットのボーナス効果とパーツ一覧を確認できます。</li>
+        <li><span class="step-num">03</span>「このセット一式をシミュレーターに装備」ボタンで一括セットできます。</li>
+      </ul>
+    </div>
+
+    <a class="cta" href="https://hagepow.github.io/Core-keeper-sim/">→ シミュレーターを使ってみる</a>
+
+  </div>
+
+  <!-- English -->
+  <div class="content-en">
+
+    <div class="section">
+      <h2>// About This Tool</h2>
+      <p>The Core Keeper Equipment Simulator is an unofficial fan-made tool for browsing, comparing, and simulating equipment builds. It covers 344 items and 60+ set bonuses.</p>
+      <p>Supports both Japanese and English, with Base Level and Max Level stat switching.</p>
+    </div>
+
+    <div class="section">
+      <h2>// Features</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-card-title">Equipment DB</div>
+          <div class="feature-card-desc">Search, filter, and sort all items in the game.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-title">Simulator</div>
+          <div class="feature-card-desc">Combine equipment and view total stats instantly.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-title">Set Bonuses</div>
+          <div class="feature-card-desc">Browse all set bonus effects in one place.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-title">Damage Calc</div>
+          <div class="feature-card-desc">Calculate attack, mining, and damage taken in real time.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>// Using the Equipment DB</h2>
+      <ul class="step-list">
+        <li><span class="step-num">01</span>Select the "Equipment DB" tab at the top.</li>
+        <li><span class="step-num">02</span>Type in the search box to filter by item name, stat, or set name.</li>
+        <li><span class="step-num">03</span>Use slot filter buttons (Head, Body, etc.) to narrow by category.</li>
+        <li><span class="step-num">04</span>Use the sort selector to rank items by a specific stat.</li>
+        <li><span class="step-num">05</span>Click the "＋" button on any item card to add it to the Simulator.</li>
+      </ul>
+      <div class="tip">Hover over an item card to see a detailed stat tooltip.</div>
+    </div>
+
+    <div class="section">
+      <h2>// Using the Simulator</h2>
+      <ul class="step-list">
+        <li><span class="step-num">01</span>Select the "Simulator" tab.</li>
+        <li><span class="step-num">02</span>Choose equipment from each slot dropdown (Head, Body, Legs, etc.).</li>
+        <li><span class="step-num">03</span>Total stats and active set bonuses are shown on the right.</li>
+        <li><span class="step-num">04</span>Use the damage calculators below to simulate attack and defense.</li>
+        <li><span class="step-num">05</span>Save your build with the preset feature for quick access later.</li>
+      </ul>
+      <div class="tip">Clicking "＋" in the Equipment DB automatically loads the item into the Simulator.</div>
+    </div>
+
+    <div class="section">
+      <h2>// Base Level vs Max Level</h2>
+      <p>Toggle between "Base Level" and "Max Level" at the top of the page to switch between item stats at acquisition vs. fully upgraded.</p>
+    </div>
+
+    <div class="section">
+      <h2>// Using the Set Bonuses Page</h2>
+      <ul class="step-list">
+        <li><span class="step-num">01</span>Select the "Set Bonuses" tab.</li>
+        <li><span class="step-num">02</span>Browse all sets, their parts, and bonus effects.</li>
+        <li><span class="step-num">03</span>Click "Equip this full set in Simulator" to load the set instantly.</li>
+      </ul>
+    </div>
+
+    <a class="cta" href="https://hagepow.github.io/Core-keeper-sim/">→ Open the Simulator</a>
+
+  </div>
+</div>
+
+<footer>
+  Core Keeper Equipment Simulator — Unofficial Fan Site &nbsp;|&nbsp;
+  <a href="privacy.html">Privacy Policy</a>
+</footer>
+
+<script>
+  function setLang(lang, el) {
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelector('.content-ja').classList.toggle('show', lang === 'ja');
+    document.querySelector('.content-en').classList.toggle('show', lang === 'en');
+  }
+</script>
+</body>
+</html>
